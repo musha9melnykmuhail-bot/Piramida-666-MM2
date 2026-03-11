@@ -1,0 +1,1904 @@
+-- ===== ЗАЩИТА ОТ ПОВТОРНОГО ЗАПУСКА =====
+if _G.PiramidaLoaded then 
+    return 
+end
+_G.PiramidaLoaded = true
+
+-- ===== PIRAMIDA KEY SYSTEM =====
+local keyGui = Instance.new("ScreenGui")
+keyGui.Name = "PiramidaKeyGui"
+keyGui.Parent = game.CoreGui
+keyGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+keyGuiInstance = keyGui
+
+-- Затемненный фон
+local keyBackground = Instance.new("Frame")
+keyBackground.Name = "Background"
+keyBackground.Parent = keyGui
+keyBackground.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+keyBackground.BackgroundTransparency = 0.3
+keyBackground.Size = UDim2.new(1, 0, 1, 0)
+keyBackground.BorderSizePixel = 0
+keyBackground.Visible = true
+keyBackground.Active = true
+
+-- Затемнение для скрытого режима
+local dimBackground = Instance.new("Frame")
+dimBackground.Name = "DimBackground"
+dimBackground.Parent = keyGui
+dimBackground.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+dimBackground.BackgroundTransparency = 0.7
+dimBackground.Size = UDim2.new(1, 0, 1, 0)
+dimBackground.BorderSizePixel = 0
+dimBackground.Visible = false
+dimBackground.Active = true
+
+-- Маленькая иконка для скрытого режима
+local miniIcon = Instance.new("TextButton")
+miniIcon.Name = "MiniIcon"
+miniIcon.Parent = keyGui
+miniIcon.BackgroundColor3 = Color3.fromRGB(139, 105, 20)
+miniIcon.BackgroundTransparency = 0.2
+miniIcon.BorderSizePixel = 0
+miniIcon.Position = UDim2.new(0, 20, 0, 20)
+miniIcon.Size = UDim2.new(0, 50, 0, 50)
+miniIcon.Font = Enum.Font.GothamBold
+miniIcon.Text = "🔱"
+miniIcon.TextColor3 = Color3.fromRGB(255, 245, 200)
+miniIcon.TextSize = 30
+miniIcon.Visible = false
+
+local miniCorner = Instance.new("UICorner")
+miniCorner.CornerRadius = UDim.new(0, 10)
+miniCorner.Parent = miniIcon
+
+-- Главный контейнер
+local keyContainer = Instance.new("Frame")
+keyContainer.Name = "Container"
+keyContainer.Parent = keyGui
+keyContainer.BackgroundColor3 = Color3.fromRGB(139, 105, 20)
+keyContainer.BackgroundTransparency = 0.3
+keyContainer.BorderSizePixel = 0
+keyContainer.Position = UDim2.new(0.5, -200, 0.5, -130)
+keyContainer.Size = UDim2.new(0, 400, 0, 260)
+keyContainer.Active = true
+
+-- Скругление углов
+local cornerRadius = Instance.new("UICorner")
+cornerRadius.CornerRadius = UDim.new(0, 15)
+cornerRadius.Parent = keyContainer
+
+-- Заголовок (для перетаскивания)
+local keyHeader = Instance.new("Frame")
+keyHeader.Name = "Header"
+keyHeader.Parent = keyContainer
+keyHeader.BackgroundColor3 = Color3.fromRGB(100, 75, 15)
+keyHeader.BackgroundTransparency = 0.2
+keyHeader.BorderSizePixel = 0
+keyHeader.Size = UDim2.new(1, 0, 0, 60)
+
+local headerCorner = Instance.new("UICorner")
+headerCorner.CornerRadius = UDim.new(0, 15)
+headerCorner.Parent = keyHeader
+
+-- Контейнер для кнопок справа
+local buttonContainer = Instance.new("Frame")
+buttonContainer.Name = "ButtonContainer"
+buttonContainer.Parent = keyHeader
+buttonContainer.BackgroundTransparency = 1
+buttonContainer.Position = UDim2.new(1, -90, 0, 0)
+buttonContainer.Size = UDim2.new(0, 90, 1, 0)
+
+-- Кнопка скрыть (полоска)
+local hideButton = Instance.new("TextButton")
+hideButton.Name = "HideButton"
+hideButton.Parent = buttonContainer
+hideButton.BackgroundTransparency = 1
+hideButton.BorderSizePixel = 0
+hideButton.Position = UDim2.new(0, 0, 0, 0)
+hideButton.Size = UDim2.new(0.5, 0, 1, 0)
+hideButton.Font = Enum.Font.GothamBold
+hideButton.Text = "━"
+hideButton.TextColor3 = Color3.fromRGB(255, 245, 200)
+hideButton.TextSize = 25
+hideButton.TextYAlignment = Enum.TextYAlignment.Center
+
+-- Кнопка закрыть (крестик)
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.Parent = buttonContainer
+closeButton.BackgroundTransparency = 1
+closeButton.BorderSizePixel = 0
+closeButton.Position = UDim2.new(0.5, 0, 0, 0)
+closeButton.Size = UDim2.new(0.5, 0, 1, 0)
+closeButton.Font = Enum.Font.GothamBold
+closeButton.Text = "✕"
+closeButton.TextColor3 = Color3.fromRGB(255, 245, 200)
+closeButton.TextSize = 22
+
+-- Логотип
+local keyLogo = Instance.new("TextLabel")
+keyLogo.Name = "Logo"
+keyLogo.Parent = keyHeader
+keyLogo.BackgroundTransparency = 1
+keyLogo.Position = UDim2.new(0, 15, 0, 0)
+keyLogo.Size = UDim2.new(0, 200, 1, 0)
+keyLogo.Font = Enum.Font.GothamBold
+keyLogo.Text = "PIRAMIDA"
+keyLogo.TextColor3 = Color3.fromRGB(255, 245, 200)
+keyLogo.TextSize = 28
+keyLogo.TextStrokeTransparency = 0.3
+keyLogo.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+keyLogo.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Содержимое
+local keyContent = Instance.new("Frame")
+keyContent.Name = "Content"
+keyContent.Parent = keyContainer
+keyContent.BackgroundTransparency = 1
+keyContent.Position = UDim2.new(0, 0, 0, 60)
+keyContent.Size = UDim2.new(1, 0, 1, -60)
+
+-- Поле ввода
+local keyBox = Instance.new("TextBox")
+keyBox.Name = "KeyBox"
+keyBox.Parent = keyContent
+keyBox.BackgroundColor3 = Color3.fromRGB(60, 45, 15)
+keyBox.BackgroundTransparency = 0.2
+keyBox.BorderSizePixel = 0
+keyBox.Position = UDim2.new(0, 20, 0, 20)
+keyBox.Size = UDim2.new(1, -40, 0, 45)
+keyBox.Font = Enum.Font.Gotham
+keyBox.PlaceholderText = "KEY"
+keyBox.PlaceholderColor3 = Color3.fromRGB(180, 150, 100)
+keyBox.Text = ""
+keyBox.TextColor3 = Color3.fromRGB(255, 255, 255)
+keyBox.TextSize = 16
+
+local boxCorner = Instance.new("UICorner")
+boxCorner.CornerRadius = UDim.new(0, 10)
+boxCorner.Parent = keyBox
+
+-- Кнопка GET KEY
+local getKeyButton = Instance.new("TextButton")
+getKeyButton.Name = "GetKeyButton"
+getKeyButton.Parent = keyContent
+getKeyButton.BackgroundColor3 = Color3.fromRGB(80, 60, 20)
+getKeyButton.BackgroundTransparency = 0.1
+getKeyButton.BorderSizePixel = 0
+getKeyButton.Position = UDim2.new(0, 20, 0, 80)
+getKeyButton.Size = UDim2.new(0.45, -10, 0, 45)
+getKeyButton.Font = Enum.Font.GothamBold
+getKeyButton.Text = "GET KEY"
+getKeyButton.TextColor3 = Color3.fromRGB(255, 245, 200)
+getKeyButton.TextSize = 15
+
+local getKeyCorner = Instance.new("UICorner")
+getKeyCorner.CornerRadius = UDim.new(0, 10)
+getKeyCorner.Parent = getKeyButton
+
+-- Кнопка VERIFY
+local verifyButton = Instance.new("TextButton")
+verifyButton.Name = "VerifyButton"
+verifyButton.Parent = keyContent
+verifyButton.BackgroundColor3 = Color3.fromRGB(120, 90, 25)
+verifyButton.BackgroundTransparency = 0.1
+verifyButton.BorderSizePixel = 0
+verifyButton.Position = UDim2.new(0.55, 10, 0, 80)
+verifyButton.Size = UDim2.new(0.45, -20, 0, 45)
+verifyButton.Font = Enum.Font.GothamBold
+verifyButton.Text = "VERIFY"
+verifyButton.TextColor3 = Color3.fromRGB(255, 245, 200)
+verifyButton.TextSize = 15
+
+local verifyCorner = Instance.new("UICorner")
+verifyCorner.CornerRadius = UDim.new(0, 10)
+verifyCorner.Parent = verifyButton
+
+-- Статус
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "StatusLabel"
+statusLabel.Parent = keyContent
+statusLabel.BackgroundTransparency = 1
+statusLabel.Position = UDim2.new(0, 20, 0, 135)
+statusLabel.Size = UDim2.new(1, -40, 0, 25)
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.Text = ""
+statusLabel.TextColor3 = Color3.fromRGB(255, 200, 100)
+statusLabel.TextSize = 13
+
+-- ===== ПЕРЕТАСКИВАНИЕ =====
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+keyHeader.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = keyContainer.Position
+    end
+end)
+
+keyHeader.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        keyContainer.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+keyHeader.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- ===== ФУНКЦИИ =====
+local isHidden = false
+
+local function toggleHide()
+    isHidden = not isHidden
+    
+    if isHidden then
+        keyContainer.Visible = false
+        keyBackground.Visible = false
+        dimBackground.Visible = true
+        miniIcon.Visible = true
+    else
+        keyContainer.Visible = true
+        keyBackground.Visible = true
+        dimBackground.Visible = false
+        miniIcon.Visible = false
+    end
+end
+
+local function openTelegram()
+    local url = "https://t.me/Kivis228"
+    
+    local success = pcall(function()
+        game:GetService("GuiService"):OpenBrowserWindow(url)
+    end)
+    
+    if not success then
+        statusLabel.Text = "Contact @Kivis228 in Telegram"
+    end
+end
+
+-- ===== ФУНКЦИЯ ПОКАЗА УВЕДОМЛЕНИЯ ПОСЛЕ КЛЮЧА =====
+local function showWelcomeMessage()
+    -- Создаем временное GUI для сообщения
+    local welcomeGui = Instance.new("ScreenGui")
+    welcomeGui.Name = "PiramidaWelcome"
+    welcomeGui.Parent = game.CoreGui
+    welcomeGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    
+    -- Затемненный фон
+    local welcomeBg = Instance.new("Frame")
+    welcomeBg.Name = "WelcomeBg"
+    welcomeBg.Parent = welcomeGui
+    welcomeBg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    welcomeBg.BackgroundTransparency = 0.5
+    welcomeBg.Size = UDim2.new(1, 0, 1, 0)
+    welcomeBg.BorderSizePixel = 0
+    
+    -- Главное окно сообщения
+    local welcomeFrame = Instance.new("Frame")
+    welcomeFrame.Name = "WelcomeFrame"
+    welcomeFrame.Parent = welcomeGui
+    welcomeFrame.BackgroundColor3 = Color3.fromRGB(139, 105, 20)
+    welcomeFrame.BackgroundTransparency = 0.1
+    welcomeFrame.BorderSizePixel = 0
+    welcomeFrame.Position = UDim2.new(0.5, -250, 0.5, -200)
+    welcomeFrame.Size = UDim2.new(0, 500, 0, 400)
+    
+    local welcomeCorner = Instance.new("UICorner")
+    welcomeCorner.CornerRadius = UDim.new(0, 20)
+    welcomeCorner.Parent = welcomeFrame
+    
+    -- Заголовок
+    local welcomeTitle = Instance.new("TextLabel")
+    welcomeTitle.Name = "WelcomeTitle"
+    welcomeTitle.Parent = welcomeFrame
+    welcomeTitle.BackgroundTransparency = 1
+    welcomeTitle.Position = UDim2.new(0, 20, 0, 20)
+    welcomeTitle.Size = UDim2.new(1, -40, 0, 50)
+    welcomeTitle.Font = Enum.Font.GothamBold
+    welcomeTitle.Text = "🔱 PIRAMIDA HUB 🔱"
+    welcomeTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+    welcomeTitle.TextSize = 30
+    welcomeTitle.TextStrokeTransparency = 0.3
+    welcomeTitle.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    
+    -- Линия разделитель
+    local line = Instance.new("Frame")
+    line.Name = "Line"
+    line.Parent = welcomeFrame
+    line.BackgroundColor3 = Color3.fromRGB(255, 245, 200)
+    line.BackgroundTransparency = 0.3
+    line.Position = UDim2.new(0, 20, 0, 80)
+    line.Size = UDim2.new(1, -40, 0, 2)
+    line.BorderSizePixel = 0
+    
+    -- Список функций
+    local function createFeature(text, yPos, color)
+        local feature = Instance.new("TextLabel")
+        feature.Name = "Feature"
+        feature.Parent = welcomeFrame
+        feature.BackgroundTransparency = 1
+        feature.Position = UDim2.new(0, 30, 0, yPos)
+        feature.Size = UDim2.new(1, -60, 0, 25)
+        feature.Font = Enum.Font.Gotham
+        feature.Text = text
+        feature.TextColor3 = color or Color3.fromRGB(255, 255, 255)
+        feature.TextSize = 16
+        feature.TextXAlignment = Enum.TextXAlignment.Left
+        return feature
+    end
+    
+    createFeature("✅ ESP / VISUALS - 2D Box, Highlight, Role colors", 100, Color3.fromRGB(100, 255, 100))
+    createFeature("🎯 AIMBOT - FOV, Smooth, Hit Chance, Target Part", 130, Color3.fromRGB(255, 200, 100))
+    createFeature("📏 TRACERS - Optimized, Color customizable", 160, Color3.fromRGB(100, 200, 255))
+    createFeature("🔫 KILL ALL - Teleport to players (Murderer mode)", 190, Color3.fromRGB(255, 100, 100))
+    createFeature("⚡ MOVEMENT - WalkSpeed, JumpPower, Noclip, Fly, BHop", 220, Color3.fromRGB(200, 100, 255))
+    createFeature("🔄 ANTI-AIM - Spin, Jitter, Random, Backward", 250, Color3.fromRGB(255, 150, 255))
+    createFeature("⚙️ SETTINGS - Config System, Unload, UI Options", 280, Color3.fromRGB(150, 150, 255))
+    createFeature("🎭 ROLE DETECTION - Murderer🔴 Sheriff🔵 Innocent⚪", 310, Color3.fromRGB(255, 150, 150))
+    
+    -- Кнопка закрыть
+    local closeWelcome = Instance.new("TextButton")
+    closeWelcome.Name = "CloseWelcome"
+    closeWelcome.Parent = welcomeFrame
+    closeWelcome.BackgroundColor3 = Color3.fromRGB(80, 60, 20)
+    closeWelcome.BackgroundTransparency = 0.1
+    closeWelcome.BorderSizePixel = 0
+    closeWelcome.Position = UDim2.new(0.5, -75, 1, -60)
+    closeWelcome.Size = UDim2.new(0, 150, 0, 40)
+    closeWelcome.Font = Enum.Font.GothamBold
+    closeWelcome.Text = "START"
+    closeWelcome.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeWelcome.TextSize = 18
+    
+    local closeWelcomeCorner = Instance.new("UICorner")
+    closeWelcomeCorner.CornerRadius = UDim.new(0, 10)
+    closeWelcomeCorner.Parent = closeWelcome
+    
+    -- Эффекты для кнопки
+    closeWelcome.MouseEnter:Connect(function()
+        closeWelcome.BackgroundColor3 = Color3.fromRGB(120, 90, 25)
+    end)
+    
+    closeWelcome.MouseLeave:Connect(function()
+        closeWelcome.BackgroundColor3 = Color3.fromRGB(80, 60, 20)
+    end)
+    
+    closeWelcome.MouseButton1Click:Connect(function()
+        welcomeGui:Destroy()
+    end)
+    
+    -- Анимация появления
+    welcomeFrame.Rotation = 5
+    welcomeFrame:TweenPosition(UDim2.new(0.5, -250, 0.5, -200), "Out", "Quad", 0.3, true)
+    welcomeFrame:TweenSizeAndPosition(
+        UDim2.new(0, 500, 0, 400),
+        UDim2.new(0.5, -250, 0.5, -200),
+        "Out", "Quad", 0.3, true
+    )
+    
+    -- Автоматическое закрытие через 10 секунд
+    task.wait(10)
+    if welcomeGui and welcomeGui.Parent then
+        welcomeGui:Destroy()
+    end
+end
+
+-- ===== ОСНОВНОЙ СКРИПТ =====
+local function LoadMainScript()
+    -- Показываем приветственное сообщение
+    showWelcomeMessage()
+    
+    -- Загружаем Rayfield
+    local success, Rayfield = pcall(function()
+        return loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+    end)
+    
+    if not success then
+        statusLabel.Text = "Failed to load hub"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+        return
+    end
+    
+    local Players = game:GetService("Players")
+    local RunService = game:GetService("RunService")
+    local UserInputService = game:GetService("UserInputService")
+    local LocalPlayer = Players.LocalPlayer
+    local Camera = workspace.CurrentCamera
+    local VirtualUser = game:GetService("VirtualUser")
+    
+    -- Функция определения роли для MM2
+    local function getRole(player)
+        if not player or not player.Character then return "Innocent" end
+        
+        -- Проверяем оружие
+        for _, tool in ipairs(player.Character:GetChildren()) do
+            if tool:IsA("Tool") and tool.Name then
+                local name = tool.Name:lower()
+                -- Убийца (нож/меч)
+                if name:find("knife") or name:find("меч") or name:find("sword") or name:find("blade") then
+                    return "Murderer"
+                -- Шериф (пистолет/ружье)
+                elseif name:find("gun") or name:find("пистолет") or name:find("revolver") or name:find("rifle") then
+                    return "Sheriff"
+                end
+            end
+        end
+        
+        -- Проверка по имени (для тестирования)
+        if player.Name:lower():find("murder") or player.Name:lower():find("killer") then
+            return "Murderer"
+        elseif player.Name:lower():find("sheriff") or player.Name:lower():find("police") then
+            return "Sheriff"
+        end
+        
+        return "Innocent"
+    end
+    
+    -- Настройки
+    local settings = {
+        -- VISUALS
+        espEnabled = false,
+        espBox2D = false,
+        espShowName = true,
+        espShowDistance = true,
+        espShowRole = true,
+        tracerEnabled = false,
+        tracerColor = Color3.fromRGB(255, 255, 255),
+        tracerThickness = 1,
+        murdererColor = Color3.fromRGB(255, 0, 0),
+        sheriffColor = Color3.fromRGB(0, 0, 255),
+        innocentColor = Color3.fromRGB(255, 255, 255),
+        
+        -- AIMBOT
+        aimbotEnabled = false,
+        aimbotKey = Enum.UserInputType.MouseButton2,
+        aimbotKeyName = "Right Mouse",
+        aimbotFov = 90,
+        aimbotShowFov = true,
+        aimbotFovColor = Color3.fromRGB(255, 255, 255),
+        aimbotSmoothness = 0.5,
+        aimbotHitChance = 100,
+        aimbotTargetPart = "Head",
+        aimbotMaxDistance = 1000,
+        aimbotPredictMovement = false,
+        aimbotPredictAmount = 0.1,
+        aimbotTargetLock = false,
+        aimbotTargetedPlayer = nil,
+        
+        -- COMBAT (KILL ALL)
+        killAllEnabled = false,
+        killAllMode = "Murderer Only", -- Murderer Only, All Players
+        
+        -- Movement
+        walkSpeedEnabled = false,
+        walkSpeedValue = 32,
+        jumpPowerEnabled = false,
+        jumpPowerValue = 75,
+        noclipEnabled = false,
+        flyEnabled = false,
+        flySpeed = 50,
+        bhopEnabled = false,
+        bhopDelay = 0.1,
+        
+        -- No Recoil
+        noRecoilEnabled = false,
+        
+        -- Anti-Aim
+        antiAimEnabled = false,
+        antiAimMode = "Spin", -- Spin, Jitter, Random, Backward
+        spinSpeed = 20,
+        jitterRange = 90,
+        jitterSpeed = 10,
+        randomSpeed = 15,
+        
+        -- Config
+        currentConfig = "Default"
+    }
+    
+    -- Переменные для анти-аима
+    local spinAngle = 0
+    local jitterAngle = 0
+    local jitterDirection = 1
+    local randomAngle = 0
+    
+    -- ESP элементы
+    local espBoxes = {}
+    local espHighlights = {}
+    local tracers = {}
+    
+    -- FOV круг
+    local fovCircle = Drawing.new("Circle")
+    fovCircle.Visible = false
+    fovCircle.Thickness = 2
+    fovCircle.NumSides = 60
+    fovCircle.Radius = settings.aimbotFov
+    fovCircle.Color = settings.aimbotFovColor
+    
+    -- Функция очистки ESP для игрока
+    local function cleanupPlayerESP(player)
+        if espBoxes[player] then
+            for _, obj in pairs(espBoxes[player]) do
+                pcall(function() 
+                    if obj and obj.Remove then
+                        obj:Remove() 
+                    end
+                end)
+            end
+            espBoxes[player] = nil
+        end
+        
+        if espHighlights[player] then
+            pcall(function() 
+                espHighlights[player]:Destroy() 
+            end)
+            espHighlights[player] = nil
+        end
+        
+        if tracers[player] then
+            pcall(function() tracers[player]:Remove() end)
+            tracers[player] = nil
+        end
+    end
+    
+    -- Функция создания трейсера
+    local function createTracer(player)
+        if tracers[player] then
+            pcall(function() tracers[player]:Remove() end)
+        end
+        
+        local tracer = Drawing.new("Line")
+        tracer.Thickness = settings.tracerThickness
+        tracer.Color = settings.tracerColor
+        tracer.Visible = false
+        tracers[player] = tracer
+    end
+    
+    -- Функция обновления трейсера
+    local function updateTracer(player)
+        if not settings.tracerEnabled or not player or not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then
+            if tracers[player] then
+                tracers[player].Visible = false
+            end
+            return
+        end
+        
+        local root = player.Character:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local screenPos, onScreen = Camera:WorldToViewportPoint(root.Position)
+        local mousePos = UserInputService:GetMouseLocation()
+        
+        local tracer = tracers[player]
+        if tracer then
+            tracer.From = Vector2.new(mousePos.X, mousePos.Y)
+            tracer.To = Vector2.new(screenPos.X, screenPos.Y)
+            
+            -- Цвет по роли
+            local role = getRole(player)
+            if role == "Murderer" then
+                tracer.Color = settings.murdererColor
+            elseif role == "Sheriff" then
+                tracer.Color = settings.sheriffColor
+            else
+                tracer.Color = settings.tracerColor
+            end
+            
+            tracer.Visible = true
+        end
+    end
+    
+    -- Функция создания 2D бокса
+    local function createBox(player)
+        if espBoxes[player] then
+            cleanupPlayerESP(player)
+        end
+        
+        local box = {
+            topLeft = Drawing.new("Line"),
+            topRight = Drawing.new("Line"),
+            bottomLeft = Drawing.new("Line"),
+            bottomRight = Drawing.new("Line"),
+            top = Drawing.new("Line"),
+            bottom = Drawing.new("Line"),
+            left = Drawing.new("Line"),
+            right = Drawing.new("Line"),
+            nameText = Drawing.new("Text"),
+            distanceText = Drawing.new("Text"),
+            roleText = Drawing.new("Text")
+        }
+        
+        for _, line in pairs(box) do
+            pcall(function()
+                if line:IsA("Line") then
+                    line.Thickness = 2
+                    line.Visible = false
+                elseif line:IsA("Text") then
+                    line.Size = 16
+                    line.Center = true
+                    line.Outline = true
+                    line.Visible = false
+                end
+            end)
+        end
+        
+        espBoxes[player] = box
+        createTracer(player)
+    end
+    
+    -- Функция обновления бокса
+    local function updateBox(player)
+        if not settings.espEnabled or not player or not player.Character or not player.Character:FindFirstChild("HumanoidRootPart") then
+            if espBoxes[player] then
+                for _, obj in pairs(espBoxes[player]) do
+                    pcall(function() obj.Visible = false end)
+                end
+            end
+            updateTracer(player)
+            return
+        end
+        
+        local root = player.Character:FindFirstChild("HumanoidRootPart")
+        local head = player.Character:FindFirstChild("Head") or root
+        if not root or not head then return end
+        
+        local pos = root.Position
+        local headPos = head.Position
+        
+        local success, topPos, topVisible = pcall(function()
+            return Camera:WorldToViewportPoint(headPos + Vector3.new(0, 2, 0))
+        end)
+        
+        if not success then return end
+        
+        local success2, bottomPos, bottomVisible = pcall(function()
+            return Camera:WorldToViewportPoint(pos - Vector3.new(0, 2, 0))
+        end)
+        
+        if not success2 then return end
+        
+        if not topVisible and not bottomVisible then
+            if espBoxes[player] then
+                for _, obj in pairs(espBoxes[player]) do
+                    pcall(function() obj.Visible = false end)
+                end
+            end
+            updateTracer(player)
+            return
+        end
+        
+        local height = math.abs(topPos.Y - bottomPos.Y)
+        local width = height * 0.6
+        
+        local boxData = espBoxes[player]
+        if not boxData then return end
+        
+        local color = settings.innocentColor
+        local role = getRole(player)
+        
+        if role == "Murderer" then
+            color = settings.murdererColor
+        elseif role == "Sheriff" then
+            color = settings.sheriffColor
+        end
+        
+        -- Рисуем бокс
+        if settings.espBox2D then
+            local lines = {
+                {boxData.topLeft, Vector2.new(topPos.X - width/2, topPos.Y), Vector2.new(topPos.X - width/2, topPos.Y)},
+                {boxData.topRight, Vector2.new(topPos.X + width/2, topPos.Y), Vector2.new(topPos.X + width/2, topPos.Y)},
+                {boxData.bottomLeft, Vector2.new(bottomPos.X - width/2, bottomPos.Y), Vector2.new(bottomPos.X - width/2, bottomPos.Y)},
+                {boxData.bottomRight, Vector2.new(bottomPos.X + width/2, bottomPos.Y), Vector2.new(bottomPos.X + width/2, bottomPos.Y)},
+                {boxData.top, Vector2.new(topPos.X - width/2, topPos.Y), Vector2.new(topPos.X + width/2, topPos.Y)},
+                {boxData.bottom, Vector2.new(bottomPos.X - width/2, bottomPos.Y), Vector2.new(bottomPos.X + width/2, bottomPos.Y)},
+                {boxData.left, Vector2.new(topPos.X - width/2, topPos.Y), Vector2.new(bottomPos.X - width/2, bottomPos.Y)},
+                {boxData.right, Vector2.new(topPos.X + width/2, topPos.Y), Vector2.new(bottomPos.X + width/2, bottomPos.Y)}
+            }
+            
+            for _, lineData in ipairs(lines) do
+                local line, from, to = lineData[1], lineData[2], lineData[3]
+                pcall(function()
+                    line.From = from
+                    line.To = to
+                    line.Color = color
+                    line.Visible = true
+                end)
+            end
+        end
+        
+        -- Имя
+        if settings.espShowName then
+            pcall(function()
+                boxData.nameText.Text = player.Name
+                boxData.nameText.Position = Vector2.new(topPos.X, topPos.Y - 20)
+                boxData.nameText.Color = color
+                boxData.nameText.Visible = true
+            end)
+        else
+            pcall(function() boxData.nameText.Visible = false end)
+        end
+        
+        -- Дистанция
+        if settings.espShowDistance and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local myRoot = LocalPlayer.Character.HumanoidRootPart
+            local dist = (pos - myRoot.Position).Magnitude
+            pcall(function()
+                boxData.distanceText.Text = math.floor(dist) .. "m"
+                boxData.distanceText.Position = Vector2.new(topPos.X, topPos.Y - 40)
+                boxData.distanceText.Color = color
+                boxData.distanceText.Visible = true
+            end)
+        else
+            pcall(function() boxData.distanceText.Visible = false end)
+        end
+        
+        -- Роль
+        if settings.espShowRole then
+            pcall(function()
+                boxData.roleText.Text = role:upper()
+                boxData.roleText.Position = Vector2.new(topPos.X, bottomPos.Y + 20)
+                boxData.roleText.Color = color
+                boxData.roleText.Visible = true
+            end)
+        else
+            pcall(function() boxData.roleText.Visible = false end)
+        end
+        
+        -- Обновляем трейсер
+        updateTracer(player)
+    end
+    
+    -- Highlight ESP
+    local function createHighlight(player)
+        if player == LocalPlayer then return end
+        
+        local timeout = 0
+        while not player.Character and timeout < 50 do
+            task.wait(0.1)
+            timeout = timeout + 1
+        end
+        
+        if not player.Character then return end
+        
+        if espHighlights[player] then
+            pcall(function() espHighlights[player]:Destroy() end)
+        end
+        
+        local success, highlight = pcall(function()
+            local h = Instance.new("Highlight")
+            h.Adornee = player.Character
+            h.FillTransparency = 0.5
+            h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+            h.Enabled = settings.espEnabled
+            h.Parent = player.Character
+            
+            local role = getRole(player)
+            if role == "Murderer" then
+                h.FillColor = settings.murdererColor
+            elseif role == "Sheriff" then
+                h.FillColor = settings.sheriffColor
+            else
+                h.FillColor = settings.innocentColor
+            end
+            
+            return h
+        end)
+        
+        if success then
+            espHighlights[player] = highlight
+        end
+    end
+    
+    -- Аимбот функция с выбором конкретного игрока
+    local function getAimbotTarget()
+        -- Если включен target lock на конкретного игрока
+        if settings.aimbotTargetLock and settings.aimbotTargetedPlayer then
+            local player = settings.aimbotTargetedPlayer
+            if player and player.Character and player.Character:FindFirstChild(settings.aimbotTargetPart) then
+                -- Проверка дистанции
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    local myRoot = LocalPlayer.Character.HumanoidRootPart
+                    local targetPos = player.Character[settings.aimbotTargetPart].Position
+                    local dist = (targetPos - myRoot.Position).Magnitude
+                    
+                    if dist <= settings.aimbotMaxDistance then
+                        return player
+                    end
+                end
+            end
+        end
+        
+        -- Обычный поиск ближайшего
+        local closest = nil
+        local shortestDist = settings.aimbotFov
+        local mousePos = UserInputService:GetMouseLocation()
+        
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild(settings.aimbotTargetPart) then
+                
+                -- Проверка дистанции
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    local myRoot = LocalPlayer.Character.HumanoidRootPart
+                    local targetPos = player.Character[settings.aimbotTargetPart].Position
+                    local dist = (targetPos - myRoot.Position).Magnitude
+                    
+                    if dist > settings.aimbotMaxDistance then
+                        continue
+                    end
+                end
+                
+                local part = player.Character[settings.aimbotTargetPart]
+                local success, screenPos, onScreen = pcall(function()
+                    return Camera:WorldToViewportPoint(part.Position)
+                end)
+                
+                if success and onScreen then
+                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+                    if dist < shortestDist then
+                        if math.random(1, 100) <= settings.aimbotHitChance then
+                            shortestDist = dist
+                            closest = player
+                        end
+                    end
+                end
+            end
+        end
+        
+        return closest
+    end
+    
+    -- Функция Kill All (телепорт к игрокам)
+    local function killAll()
+        if not settings.killAllEnabled then return end
+        if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then return end
+        
+        -- Проверяем, является ли игрок убийцей
+        local myRole = getRole(LocalPlayer)
+        if settings.killAllMode == "Murderer Only" and myRole ~= "Murderer" then
+            return
+        end
+        
+        local myRoot = LocalPlayer.Character.HumanoidRootPart
+        
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+                local targetRoot = player.Character.HumanoidRootPart
+                local dist = (targetRoot.Position - myRoot.Position).Magnitude
+                
+                -- Телепортируемся к игроку
+                if dist > 10 then
+                    myRoot.CFrame = targetRoot.CFrame * CFrame.new(0, 0, -3)
+                    task.wait(0.1)
+                end
+                
+                -- Если есть оружие, автоматически атакуем
+                if myRole == "Murderer" then
+                    -- Ищем нож в руках
+                    for _, tool in ipairs(LocalPlayer.Character:GetChildren()) do
+                        if tool:IsA("Tool") and tool:FindFirstChild("Handle") then
+                            -- Симулируем удар
+                            tool:Activate()
+                            task.wait(0.1)
+                            tool:Deactivate()
+                        end
+                    end
+                end
+            end
+        end
+    end
+    
+    -- Функция применения анти-аима
+    local function applyAntiAim()
+        if not settings.antiAimEnabled or not LocalPlayer.Character then return end
+        
+        local root = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not root then return end
+        
+        local deltaTime = task.wait() or 0.016
+        
+        if settings.antiAimMode == "Spin" then
+            spinAngle = (spinAngle + settings.spinSpeed * 360 * deltaTime) % 360
+            root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.rad(spinAngle), 0)
+            
+        elseif settings.antiAimMode == "Jitter" then
+            jitterAngle = jitterAngle + (settings.jitterSpeed * jitterDirection * deltaTime * 30)
+            
+            if math.abs(jitterAngle) >= settings.jitterRange then
+                jitterDirection = jitterDirection * -1
+                jitterAngle = math.clamp(jitterAngle, -settings.jitterRange, settings.jitterRange)
+            end
+            
+            root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.rad(jitterAngle), 0)
+            
+        elseif settings.antiAimMode == "Random" then
+            randomAngle = randomAngle + (math.random(-100, 100) * settings.randomSpeed * deltaTime)
+            root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.rad(randomAngle % 360), 0)
+            
+        elseif settings.antiAimMode == "Backward" then
+            root.CFrame = CFrame.new(root.Position) * CFrame.Angles(0, math.rad(180), 0)
+        end
+    end
+    
+    -- Функция для Bunny Hop
+    local function bunnyHop()
+        if not settings.bhopEnabled then return end
+        if not LocalPlayer.Character then return end
+        
+        local humanoid = LocalPlayer.Character:FindFirstChild("Humanoid")
+        if not humanoid then return end
+        
+        if humanoid.FloorMaterial ~= Enum.Material.Air then
+            humanoid.Jump = true
+            task.wait(settings.bhopDelay)
+        end
+    end
+    
+    -- Функция для No Recoil
+    local function applyNoRecoil()
+        if not settings.noRecoilEnabled then return end
+        if not LocalPlayer.Character then return end
+        
+        for _, tool in ipairs(LocalPlayer.Character:GetChildren()) do
+            if tool:IsA("Tool") then
+                -- Пытаемся убрать отдачу (для разных типов оружия)
+                pcall(function()
+                    if tool:FindFirstChild("Recoil") then
+                        tool.Recoil:Destroy()
+                    end
+                end)
+            end
+        end
+    end
+    
+    -- Функции для сохранения/загрузки конфигов
+    local function saveConfig(name)
+        local config = {}
+        for key, value in pairs(settings) do
+            if type(value) ~= "function" and type(value) ~= "userdata" then
+                config[key] = value
+            end
+        end
+        
+        local success, err = pcall(function()
+            writefile("PiramidaHub_" .. name .. ".json", game:GetService("HttpService"):JSONEncode(config))
+        end)
+        
+        if success then
+            Rayfield:Notify({
+                Title = "Piramida",
+                Content = "Config '" .. name .. "' saved!",
+                Duration = 3
+            })
+        else
+            Rayfield:Notify({
+                Title = "Piramida",
+                Content = "Failed to save config: " .. tostring(err),
+                Duration = 3
+            })
+        end
+    end
+    
+    local function loadConfig(name)
+        local success, data = pcall(function()
+            return game:GetService("HttpService"):JSONDecode(readfile("PiramidaHub_" .. name .. ".json"))
+        end)
+        
+        if success then
+            for key, value in pairs(data) do
+                if settings[key] ~= nil then
+                    settings[key] = value
+                end
+            end
+            
+            -- Обновляем UI флаги
+            Rayfield:Notify({
+                Title = "Piramida",
+                Content = "Config '" .. name .. "' loaded!",
+                Duration = 3
+            })
+        else
+            Rayfield:Notify({
+                Title = "Piramida",
+                Content = "Config not found!",
+                Duration = 3
+            })
+        end
+    end
+    
+    local function listConfigs()
+        local configs = {"Default"}
+        local success, files = pcall(function()
+            return listfiles()
+        end)
+        
+        if success then
+            for _, file in ipairs(files) do
+                if file:find("PiramidaHub_") and file:find(".json") then
+                    local name = file:match("PiramidaHub_(.+)%.json")
+                    if name then
+                        table.insert(configs, name)
+                    end
+                end
+            end
+        end
+        
+        return configs
+    end
+    
+    -- Функция выгрузки софта - ИСПРАВЛЕНО
+    local function unloadSoftware()
+        -- Отключаем все функции
+        settings.espEnabled = false
+        settings.aimbotEnabled = false
+        settings.killAllEnabled = false
+        settings.walkSpeedEnabled = false
+        settings.jumpPowerEnabled = false
+        settings.noclipEnabled = false
+        settings.flyEnabled = false
+        settings.bhopEnabled = false
+        settings.noRecoilEnabled = false
+        settings.antiAimEnabled = false
+        
+        -- Возвращаем стандартные значения
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = 16
+            LocalPlayer.Character.Humanoid.JumpPower = 50
+        end
+        
+        -- Очищаем ESP
+        for _, player in ipairs(Players:GetPlayers()) do
+            cleanupPlayerESP(player)
+        end
+        
+        -- Удаляем GUI Rayfield
+        if Rayfield and Rayfield.Unload then
+            Rayfield:Unload()
+        end
+        
+        -- Удаляем ключ-систему если она еще существует
+        if keyGui and keyGui.Parent then
+            keyGui:Destroy()
+        end
+        
+        _G.PiramidaLoaded = false
+        
+        -- Уведомление (используем стандартное, т.к. Rayfield уже может быть выгружен)
+        pcall(function()
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "Piramida",
+                Text = "Software unloaded!",
+                Duration = 3
+            })
+        end)
+    end
+    
+    -- Создаем окно Rayfield
+    local Window = Rayfield:CreateWindow({
+        Name = "PIRAMIDA HUB",
+        LoadingTitle = "Welcome to Piramida",
+        LoadingSubtitle = "by Kivis228",
+        ConfigurationSaving = { Enabled = true, FolderName = "PiramidaHub", FileName = "Config" },
+        KeySystem = false
+    })
+    
+    -- ===== ВКЛАДКА 1: VISUALS =====
+    local VisualsTab = Window:CreateTab("VISUALS", 4483362458)
+    
+    VisualsTab:CreateSection("ESP SETTINGS")
+    
+    VisualsTab:CreateToggle({
+        Name = "ENABLE ESP",
+        CurrentValue = false,
+        Flag = "ESP",
+        Callback = function(v)
+            settings.espEnabled = v
+            for _, h in pairs(espHighlights) do
+                pcall(function() 
+                    if h then h.Enabled = v end
+                end)
+            end
+        end
+    })
+    
+    VisualsTab:CreateToggle({
+        Name = "2D BOX",
+        CurrentValue = false,
+        Flag = "ESPBox2D",
+        Callback = function(v)
+            settings.espBox2D = v
+        end
+    })
+    
+    VisualsTab:CreateToggle({
+        Name = "SHOW NAME",
+        CurrentValue = true,
+        Flag = "ESPName",
+        Callback = function(v)
+            settings.espShowName = v
+        end
+    })
+    
+    VisualsTab:CreateToggle({
+        Name = "SHOW DISTANCE",
+        CurrentValue = true,
+        Flag = "ESPDistance",
+        Callback = function(v)
+            settings.espShowDistance = v
+        end
+    })
+    
+    VisualsTab:CreateToggle({
+        Name = "SHOW ROLE",
+        CurrentValue = true,
+        Flag = "ESPRole",
+        Callback = function(v)
+            settings.espShowRole = v
+        end
+    })
+    
+    VisualsTab:CreateToggle({
+        Name = "ENABLE TRACERS",
+        CurrentValue = false,
+        Flag = "Tracers",
+        Callback = function(v)
+            settings.tracerEnabled = v
+        end
+    })
+    
+    VisualsTab:CreateColorPicker({
+        Name = "TRACER COLOR",
+        Color = Color3.fromRGB(255, 255, 255),
+        Flag = "TracerColor",
+        Callback = function(v)
+            settings.tracerColor = v
+        end
+    })
+    
+    VisualsTab:CreateSlider({
+        Name = "TRACER THICKNESS",
+        Range = {1, 5},
+        Increment = 1,
+        CurrentValue = 1,
+        Flag = "TracerThickness",
+        Callback = function(v)
+            settings.tracerThickness = v
+            for _, tracer in pairs(tracers) do
+                pcall(function() tracer.Thickness = v end)
+            end
+        end
+    })
+    
+    VisualsTab:CreateLabel("ROLE COLORS")
+    
+    VisualsTab:CreateColorPicker({
+        Name = "MURDERER COLOR",
+        Color = Color3.fromRGB(255, 0, 0),
+        Flag = "MurdererColor",
+        Callback = function(v)
+            settings.murdererColor = v
+        end
+    })
+    
+    VisualsTab:CreateColorPicker({
+        Name = "SHERIFF COLOR",
+        Color = Color3.fromRGB(0, 0, 255),
+        Flag = "SheriffColor",
+        Callback = function(v)
+            settings.sheriffColor = v
+        end
+    })
+    
+    VisualsTab:CreateColorPicker({
+        Name = "INNOCENT COLOR",
+        Color = Color3.fromRGB(255, 255, 255),
+        Flag = "InnocentColor",
+        Callback = function(v)
+            settings.innocentColor = v
+        end
+    })
+    
+    -- ===== ВКЛАДКА 2: AIMBOT =====
+    local AimbotTab = Window:CreateTab("AIMBOT", 4483362458)
+    
+    AimbotTab:CreateSection("AIMBOT SETTINGS")
+    
+    AimbotTab:CreateToggle({
+        Name = "ENABLE AIMBOT",
+        CurrentValue = false,
+        Flag = "Aimbot",
+        Callback = function(v)
+            settings.aimbotEnabled = v
+            fovCircle.Visible = v and settings.aimbotShowFov
+        end
+    })
+    
+    AimbotTab:CreateToggle({
+        Name = "TARGET LOCK",
+        CurrentValue = false,
+        Flag = "TargetLock",
+        Callback = function(v)
+            settings.aimbotTargetLock = v
+            if not v then
+                settings.aimbotTargetedPlayer = nil
+            end
+        end
+    })
+    
+    -- Создаем список игроков для выбора
+    local playerNames = {"None"}
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            table.insert(playerNames, player.Name)
+        end
+    end
+    
+    AimbotTab:CreateDropdown({
+        Name = "SELECT TARGET",
+        Options = playerNames,
+        CurrentOption = "None",
+        Flag = "TargetPlayer",
+        Callback = function(opt)
+            if opt ~= "None" then
+                settings.aimbotTargetedPlayer = Players:FindFirstChild(opt)
+            else
+                settings.aimbotTargetedPlayer = nil
+            end
+        end
+    })
+    
+    AimbotTab:CreateDropdown({
+        Name = "AIM KEY",
+        Options = {"Right Mouse", "Left Mouse", "E", "Q", "Shift", "Ctrl", "X"},
+        CurrentOption = "Right Mouse",
+        Flag = "AimbotKey",
+        Callback = function(opt)
+            settings.aimbotKeyName = opt
+            local keys = {
+                ["Right Mouse"] = Enum.UserInputType.MouseButton2,
+                ["Left Mouse"] = Enum.UserInputType.MouseButton1,
+                ["E"] = Enum.KeyCode.E,
+                ["Q"] = Enum.KeyCode.Q,
+                ["Shift"] = Enum.KeyCode.LeftShift,
+                ["Ctrl"] = Enum.KeyCode.LeftControl,
+                ["X"] = Enum.KeyCode.X
+            }
+            settings.aimbotKey = keys[opt]
+        end
+    })
+    
+    AimbotTab:CreateSlider({
+        Name = "FOV SIZE",
+        Range = {0, 500},
+        Increment = 5,
+        CurrentValue = 90,
+        Flag = "AimbotFov",
+        Callback = function(v)
+            settings.aimbotFov = v
+            fovCircle.Radius = v
+        end
+    })
+    
+    AimbotTab:CreateToggle({
+        Name = "SHOW FOV",
+        CurrentValue = true,
+        Flag = "ShowFov",
+        Callback = function(v)
+            settings.aimbotShowFov = v
+            fovCircle.Visible = v and settings.aimbotEnabled
+        end
+    })
+    
+    AimbotTab:CreateColorPicker({
+        Name = "FOV COLOR",
+        Color = Color3.fromRGB(255, 255, 255),
+        Flag = "FovColor",
+        Callback = function(v)
+            settings.aimbotFovColor = v
+            fovCircle.Color = v
+        end
+    })
+    
+    AimbotTab:CreateSlider({
+        Name = "SMOOTHNESS",
+        Range = {0.1, 1},
+        Increment = 0.1,
+        CurrentValue = 0.5,
+        Flag = "AimbotSmooth",
+        Callback = function(v)
+            settings.aimbotSmoothness = v
+        end
+    })
+    
+    AimbotTab:CreateSlider({
+        Name = "HIT CHANCE %",
+        Range = {1, 100},
+        Increment = 1,
+        CurrentValue = 100,
+        Flag = "HitChance",
+        Callback = function(v)
+            settings.aimbotHitChance = v
+        end
+    })
+    
+    AimbotTab:CreateDropdown({
+        Name = "TARGET PART",
+        Options = {"Head", "Torso", "HumanoidRootPart"},
+        CurrentOption = "Head",
+        Flag = "TargetPart",
+        Callback = function(v)
+            settings.aimbotTargetPart = v
+        end
+    })
+    
+    AimbotTab:CreateSlider({
+        Name = "MAX DISTANCE",
+        Range = {100, 5000},
+        Increment = 100,
+        CurrentValue = 1000,
+        Flag = "AimbotDistance",
+        Callback = function(v)
+            settings.aimbotMaxDistance = v
+        end
+    })
+    
+    AimbotTab:CreateToggle({
+        Name = "PREDICT MOVEMENT",
+        CurrentValue = false,
+        Flag = "PredictMovement",
+        Callback = function(v)
+            settings.aimbotPredictMovement = v
+        end
+    })
+    
+    AimbotTab:CreateSlider({
+        Name = "PREDICTION AMOUNT",
+        Range = {0.05, 0.5},
+        Increment = 0.05,
+        CurrentValue = 0.1,
+        Flag = "PredictAmount",
+        Callback = function(v)
+            settings.aimbotPredictAmount = v
+        end
+    })
+    
+    -- ===== ВКЛАДКА 3: COMBAT =====
+    local CombatTab = Window:CreateTab("COMBAT", 4483362458)
+    
+    CombatTab:CreateSection("KILL ALL")
+    
+    CombatTab:CreateToggle({
+        Name = "ENABLE KILL ALL",
+        CurrentValue = false,
+        Flag = "KillAll",
+        Callback = function(v)
+            settings.killAllEnabled = v
+        end
+    })
+    
+    CombatTab:CreateDropdown({
+        Name = "KILL ALL MODE",
+        Options = {"Murderer Only", "All Players"},
+        CurrentOption = "Murderer Only",
+        Flag = "KillAllMode",
+        Callback = function(v)
+            settings.killAllMode = v
+        end
+    })
+    
+    CombatTab:CreateButton({
+        Name = "MANUAL KILL ALL",
+        Callback = function()
+            killAll()
+        end
+    })
+    
+    CombatTab:CreateLabel("INFO: Works best as Murderer")
+    
+    -- ===== ВКЛАДКА 4: MOVEMENT =====
+    local MovementTab = Window:CreateTab("MOVEMENT", 4483362458)
+    
+    MovementTab:CreateSection("MOVEMENT HACKS")
+    
+    MovementTab:CreateToggle({
+        Name = "WalkSpeed",
+        CurrentValue = false,
+        Flag = "WalkSpeed",
+        Callback = function(v)
+            settings.walkSpeedEnabled = v
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+                LocalPlayer.Character.Humanoid.WalkSpeed = v and settings.walkSpeedValue or 16
+            end
+        end
+    })
+    
+    MovementTab:CreateSlider({
+        Name = "WalkSpeed Value",
+        Range = {16, 200},
+        Increment = 5,
+        CurrentValue = 32,
+        Flag = "WalkSpeedValue",
+        Callback = function(v)
+            settings.walkSpeedValue = v
+            if settings.walkSpeedEnabled and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+                LocalPlayer.Character.Humanoid.WalkSpeed = v
+            end
+        end
+    })
+    
+    MovementTab:CreateToggle({
+        Name = "JumpPower",
+        CurrentValue = false,
+        Flag = "JumpPower",
+        Callback = function(v)
+            settings.jumpPowerEnabled = v
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+                LocalPlayer.Character.Humanoid.JumpPower = v and settings.jumpPowerValue or 50
+            end
+        end
+    })
+    
+    MovementTab:CreateSlider({
+        Name = "JumpPower Value",
+        Range = {50, 200},
+        Increment = 5,
+        CurrentValue = 75,
+        Flag = "JumpPowerValue",
+        Callback = function(v)
+            settings.jumpPowerValue = v
+            if settings.jumpPowerEnabled and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+                LocalPlayer.Character.Humanoid.JumpPower = v
+            end
+        end
+    })
+    
+    MovementTab:CreateToggle({
+        Name = "NOCLIP",
+        CurrentValue = false,
+        Flag = "Noclip",
+        Callback = function(v)
+            settings.noclipEnabled = v
+        end
+    })
+    
+    MovementTab:CreateToggle({
+        Name = "FLY",
+        CurrentValue = false,
+        Flag = "Fly",
+        Callback = function(v)
+            settings.flyEnabled = v
+            if v then
+                local character = LocalPlayer.Character
+                if character and character:FindFirstChild("HumanoidRootPart") then
+                    local root = character.HumanoidRootPart
+                    local bodyVel = Instance.new("BodyVelocity")
+                    bodyVel.Velocity = Vector3.new(0, 0, 0)
+                    bodyVel.MaxForce = Vector3.new(4000, 4000, 4000)
+                    bodyVel.Parent = root
+                    
+                    local flyConnection
+                    flyConnection = RunService.Heartbeat:Connect(function()
+                        if not settings.flyEnabled or not root or not root.Parent then
+                            if flyConnection then
+                                flyConnection:Disconnect()
+                            end
+                            if bodyVel then
+                                pcall(function() bodyVel:Destroy() end)
+                            end
+                            return
+                        end
+                        
+                        pcall(function()
+                            local move = Vector3.new()
+                            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                                move = move + (Camera.CFrame.LookVector * Vector3.new(1, 0, 1))
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                                move = move - (Camera.CFrame.LookVector * Vector3.new(1, 0, 1))
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                                move = move - (Camera.CFrame.RightVector * Vector3.new(1, 0, 1))
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                                move = move + (Camera.CFrame.RightVector * Vector3.new(1, 0, 1))
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                                move = move + Vector3.new(0, 1, 0)
+                            end
+                            if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) then
+                                move = move - Vector3.new(0, 1, 0)
+                            end
+                            
+                            if move.Magnitude > 0 then
+                                move = move.Unit * settings.flySpeed
+                            end
+                            
+                            bodyVel.Velocity = move
+                        end)
+                    end)
+                end
+            end
+        end
+    })
+    
+    MovementTab:CreateSlider({
+        Name = "FLY SPEED",
+        Range = {10, 200},
+        Increment = 5,
+        CurrentValue = 50,
+        Flag = "FlySpeed",
+        Callback = function(v)
+            settings.flySpeed = v
+        end
+    })
+    
+    MovementTab:CreateToggle({
+        Name = "Bunny Hop",
+        CurrentValue = false,
+        Flag = "BHop",
+        Callback = function(v)
+            settings.bhopEnabled = v
+        end
+    })
+    
+    MovementTab:CreateSlider({
+        Name = "BHop Delay",
+        Range = {0.05, 0.3},
+        Increment = 0.01,
+        CurrentValue = 0.1,
+        Flag = "BHopDelay",
+        Callback = function(v)
+            settings.bhopDelay = v
+        end
+    })
+    
+    MovementTab:CreateToggle({
+        Name = "No Recoil",
+        CurrentValue = false,
+        Flag = "NoRecoil",
+        Callback = function(v)
+            settings.noRecoilEnabled = v
+        end
+    })
+    
+    -- ===== ВКЛАДКА 5: ANTI-AIM =====
+    local AATab = Window:CreateTab("ANTI-AIM", 4483362458)
+    
+    AATab:CreateSection("ANTI-AIM SETTINGS")
+    
+    AATab:CreateToggle({
+        Name = "ENABLE ANTI-AIM",
+        CurrentValue = false,
+        Flag = "AntiAim",
+        Callback = function(v)
+            settings.antiAimEnabled = v
+        end
+    })
+    
+    AATab:CreateDropdown({
+        Name = "ANTI-AIM MODE",
+        Options = {"Spin", "Jitter", "Random", "Backward"},
+        CurrentOption = "Spin",
+        Flag = "AntiAimMode",
+        Callback = function(v)
+            settings.antiAimMode = v
+        end
+    })
+    
+    AATab:CreateSlider({
+        Name = "SPIN SPEED (RPS)",
+        Range = {1, 50},
+        Increment = 1,
+        CurrentValue = 20,
+        Flag = "SpinSpeed",
+        Callback = function(v)
+            settings.spinSpeed = v
+        end
+    })
+    
+    AATab:CreateSlider({
+        Name = "JITTER RANGE",
+        Range = {10, 180},
+        Increment = 5,
+        CurrentValue = 90,
+        Flag = "JitterRange",
+        Callback = function(v)
+            settings.jitterRange = v
+        end
+    })
+    
+    AATab:CreateSlider({
+        Name = "JITTER SPEED",
+        Range = {1, 30},
+        Increment = 1,
+        CurrentValue = 10,
+        Flag = "JitterSpeed",
+        Callback = function(v)
+            settings.jitterSpeed = v
+        end
+    })
+    
+    AATab:CreateSlider({
+        Name = "RANDOM SPEED",
+        Range = {1, 30},
+        Increment = 1,
+        CurrentValue = 15,
+        Flag = "RandomSpeed",
+        Callback = function(v)
+            settings.randomSpeed = v
+        end
+    })
+    
+    -- ===== ВКЛАДКА 6: SETTINGS =====
+    local SettingsTab = Window:CreateTab("SETTINGS", 4483362458)
+    
+    SettingsTab:CreateSection("CONFIG SYSTEM")
+    
+    SettingsTab:CreateInput({
+        Name = "Config Name",
+        PlaceholderText = "MyConfig",
+        RemoveTextAfterFocusLost = false,
+        Flag = "ConfigName",
+        Callback = function(v)
+            settings.currentConfig = v
+        end
+    })
+    
+    SettingsTab:CreateButton({
+        Name = "SAVE CONFIG",
+        Callback = function()
+            saveConfig(settings.currentConfig)
+        end
+    })
+    
+    SettingsTab:CreateButton({
+        Name = "LOAD CONFIG",
+        Callback = function()
+            loadConfig(settings.currentConfig)
+        end
+    })
+    
+    -- Список конфигов будет обновляться динамически
+    local configs = listConfigs()
+    SettingsTab:CreateDropdown({
+        Name = "CONFIG LIST",
+        Options = configs,
+        CurrentOption = "Default",
+        Flag = "ConfigList",
+        Callback = function(v)
+            settings.currentConfig = v
+        end
+    })
+    
+    SettingsTab:CreateSection("SOFTWARE CONTROL")
+    
+    SettingsTab:CreateButton({
+        Name = "UNLOAD SOFTWARE",
+        Callback = function()
+            unloadSoftware()
+        end
+    })
+    
+    SettingsTab:CreateButton({
+        Name = "DESTROY GUI",
+        Callback = function()
+            if keyGui and keyGui.Parent then
+                keyGui:Destroy()
+            end
+            _G.PiramidaLoaded = false
+        end
+    })
+    
+    SettingsTab:CreateLabel("Piramida Hub v2.0")
+    SettingsTab:CreateLabel("by Kivis228")
+    
+    -- Инициализация ESP для всех игроков
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then
+            createBox(player)
+            task.spawn(function()
+                createHighlight(player)
+                player.CharacterAdded:Connect(function()
+                    task.wait(0.5)
+                    createHighlight(player)
+                end)
+            end)
+        end
+    end
+    
+    Players.PlayerAdded:Connect(function(player)
+        if player ~= LocalPlayer then
+            createBox(player)
+            player.CharacterAdded:Connect(function()
+                task.wait(0.5)
+                createHighlight(player)
+            end)
+        end
+    end)
+    
+    Players.PlayerRemoving:Connect(function(player)
+        cleanupPlayerESP(player)
+    end)
+    
+    -- Ноклип
+    RunService.RenderStepped:Connect(function()
+        pcall(function()
+            if settings.noclipEnabled and LocalPlayer.Character then
+                for _, part in ipairs(LocalPlayer.Character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+    end)
+    
+    -- Bunny Hop
+    RunService.Heartbeat:Connect(function()
+        pcall(function()
+            bunnyHop()
+        end)
+    end)
+    
+    -- No Recoil
+    RunService.RenderStepped:Connect(function()
+        pcall(function()
+            applyNoRecoil()
+        end)
+    end)
+    
+    -- Главный цикл обновления
+    RunService.RenderStepped:Connect(function()
+        pcall(function()
+            -- Обновляем камеру
+            Camera = workspace.CurrentCamera or Camera
+            
+            -- Обновляем FOV круг
+            fovCircle.Position = UserInputService:GetMouseLocation()
+            
+            -- Обновляем ESP боксы и трейсеры
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= LocalPlayer then
+                    updateBox(player)
+                end
+            end
+            
+            -- Применяем анти-аим
+            applyAntiAim()
+            
+            -- Аимбот логика
+            if settings.aimbotEnabled then
+                local keyPressed = false
+                
+                if typeof(settings.aimbotKey) == "EnumItem" then
+                    if settings.aimbotKey.Name:find("Mouse") then
+                        keyPressed = UserInputService:IsMouseButtonPressed(settings.aimbotKey)
+                    else
+                        keyPressed = UserInputService:IsKeyDown(settings.aimbotKey)
+                    end
+                end
+                
+                if keyPressed then
+                    local target = getAimbotTarget()
+                    if target and target.Character and target.Character:FindFirstChild(settings.aimbotTargetPart) then
+                        local part = target.Character[settings.aimbotTargetPart]
+                        local targetPos = part.Position
+                        
+                        if settings.aimbotPredictMovement then
+                            local rootPart = target.Character:FindFirstChild("HumanoidRootPart")
+                            if rootPart then
+                                local velocity = rootPart.Velocity
+                                targetPos = targetPos + velocity * settings.aimbotPredictAmount
+                            end
+                        end
+                        
+                        local newCFrame = CFrame.new(Camera.CFrame.Position, targetPos)
+                        Camera.CFrame = Camera.CFrame:Lerp(newCFrame, settings.aimbotSmoothness)
+                    end
+                end
+            end
+            
+            -- Kill All автоматический режим
+            if settings.killAllEnabled then
+                killAll()
+            end
+        end)
+    end)
+    
+    Rayfield:Notify({
+        Title = "Piramida",
+        Content = "6 tabs loaded | New: Anti-Aim, BHop, No Recoil, Configs",
+        Duration = 5
+    })
+end
+
+-- ===== КНОПКИ КЛЮЧ-СИСТЕМЫ =====
+closeButton.MouseButton1Click:Connect(function()
+    _G.PiramidaLoaded = false
+    if keyGui then
+        keyGui:Destroy()
+    end
+end)
+
+hideButton.MouseButton1Click:Connect(function()
+    toggleHide()
+end)
+
+miniIcon.MouseButton1Click:Connect(function()
+    toggleHide()
+end)
+
+getKeyButton.MouseButton1Click:Connect(function()
+    statusLabel.Text = "Opening Telegram..."
+    openTelegram()
+end)
+
+verifyButton.MouseButton1Click:Connect(function()
+    if keyBox.Text == "2026" then
+        statusLabel.Text = "Key accepted!"
+        statusLabel.TextColor3 = Color3.fromRGB(100, 255, 100)
+        task.wait(0.5)
+        if keyGui then
+            keyGui:Destroy()
+        end
+        LoadMainScript()
+    else
+        statusLabel.Text = "Invalid key"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+        keyBox.BackgroundColor3 = Color3.fromRGB(100, 50, 50)
+        task.wait(0.5)
+        keyBox.BackgroundColor3 = Color3.fromRGB(60, 45, 15)
+    end
+end)
+
+-- Эффекты наведения
+getKeyButton.MouseEnter:Connect(function()
+    getKeyButton.BackgroundColor3 = Color3.fromRGB(100, 75, 25)
+end)
+
+getKeyButton.MouseLeave:Connect(function()
+    getKeyButton.BackgroundColor3 = Color3.fromRGB(80, 60, 20)
+end)
+
+verifyButton.MouseEnter:Connect(function()
+    verifyButton.BackgroundColor3 = Color3.fromRGB(140, 105, 30)
+end)
+
+verifyButton.MouseLeave:Connect(function()
+    verifyButton.BackgroundColor3 = Color3.fromRGB(120, 90, 25)
+end)
+
+closeButton.MouseEnter:Connect(function()
+    closeButton.TextColor3 = Color3.fromRGB(255, 100, 100)
+end)
+
+closeButton.MouseLeave:Connect(function()
+    closeButton.TextColor3 = Color3.fromRGB(255, 245, 200)
+end)
+
+hideButton.MouseEnter:Connect(function()
+    hideButton.TextColor3 = Color3.fromRGB(255, 255, 100)
+end)
+
+hideButton.MouseLeave:Connect(function()
+    hideButton.TextColor3 = Color3.fromRGB(255, 245, 200)
+end)
+
+miniIcon.MouseEnter:Connect(function()
+    miniIcon.BackgroundColor3 = Color3.fromRGB(160, 120, 30)
+end)
+
+miniIcon.MouseLeave:Connect(function()
+    miniIcon.BackgroundColor3 = Color3.fromRGB(139, 105, 20)
+end)
